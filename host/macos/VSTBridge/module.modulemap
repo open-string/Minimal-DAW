@@ -1,0 +1,5 @@
+module VSTBridge [system] {
+  header "VSTBridge.h"
+  link "SoundFramesVST"
+  export *
+}

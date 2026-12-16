@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { renderScorePreview } from '../server/score-preview.mjs';
+
+test('the preview keeps original sound once, respects mute, and ends at the last frame', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'minimal-daw-video-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'assets'));
+  const ffmpeg = args => execFileSync('ffmpeg', ['-v', 'error', '-nostdin', ...args]);
+  const output = path.join(root, 'music.wav');
+  const picture = path.join(root, 'assets', 'cut.mp4');
+  ffmpeg(['-f', 'lavfi', '-i', 'color=c=blue:s=128x72:r=25:d=1', '-f', 'lavfi', '-i',
+    'sine=frequency=440:duration=1', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', picture]);
+  ffmpeg(['-f', 'lavfi', '-i', 'sine=frequency=880:duration=2', '-af', 'adelay=500:all=1', output]);
+  const source = fs.readFileSync(picture);
+  const lane = { id: 'v1', muted: false, gain: 0 };
+  const clip = { lane: 'v1', type: 'video', video: 'assets/cut.mp4', offset: 0, at: 0, dur: 1, source_duration: 1, gain: 0 };
+  const project = { lanes: [lane], regions: [clip] };
+  const render = () => renderScorePreview({ project, root, output, directory: fs.mkdtempSync(path.join(root, 'take-')) });
+  const audible = (file, at) => ffmpeg(['-ss', at, '-i', file, '-t', '0.2', '-map', '0:a:0', '-f', 's16le', '-']).some(Boolean);
+  const mix = await render();
+  assert.equal(mix.originalAudioIncluded, true);
+  assert.equal(mix.videoDurationSeconds, 1);
+  assert.ok(audible(mix.videoPath, '0.1'));
+  lane.muted = true;
+  const muted = await render();
+  assert.equal(muted.originalAudioIncluded, false);
+  assert.equal(audible(muted.videoPath, '0.1'), false);
+  assert.ok(audible(muted.videoPath, '0.6'));
+  clip.offset = 0.2;
+  await assert.rejects(render, /untrimmed/);
+  clip.offset = 0;
+  project.regions.push({ ...clip });
+  await assert.rejects(render, /one untrimmed/);
+  assert.deepEqual(fs.readFileSync(picture), source);
+});

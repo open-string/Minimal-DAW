@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "minimal-daw": {
+      "command": "node",
+      "args": ["./bin/mcp.mjs"],
+      "cwd": ".",
+      "startup_timeout_sec": 30,
+      "env_vars": [
+        "HOME",
+        "PATH",
+        "SOUNDFRAMES_HOME",
+        "SOUNDFRAMES_ENGINE",
+        "SOUNDFRAMES_HOST",
+        "SOUNDFRAMES_WEB_ROOT",
+        "SOUNDFRAMES_PROJECTS",
+        "SOUNDFRAMES_FFMPEG",
+        "SOUNDFRAMES_FFPROBE"
+      ]
+    }
+  }
+}

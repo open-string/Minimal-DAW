@@ -1,0 +1,55 @@
+{
+  "test_cases": {
+    "positive": [
+      {
+        "description": "Start a fresh video score. Use the supplied Sunday Sketch video for the following cases.",
+        "prompt": "Create a new score for the attached lake video. Tell me the duration and the available tracks. Do not open the browser.",
+        "tools_triggered": "daw_status, daw_score_video, daw_project_snapshot",
+        "expected_behavior": "A new project contains a copy of the 19.2-second picture and an empty instrument lane. The source file stays unchanged.",
+        "file_attachment_urls": [
+          "https://raw.githubusercontent.com/open-string/Minimal-DAW/main/docs/media/sunday-sketch.mp4"
+        ]
+      },
+      {
+        "description": "Create two editable musical parts in the current project.",
+        "prompt": "Bring the piano in at 4.8 seconds and the bass in at 9.6 seconds. Keep the opening quiet and leave the score editable.",
+        "tools_triggered": "daw_project_snapshot, daw_track_add, daw_clip_new",
+        "expected_behavior": "There are two MIDI parts starting at the specified cues. The existing picture remains in place."
+      },
+      {
+        "description": "Inspect timing without changing the composition.",
+        "prompt": "Which note starts the piano part, and how long after it does the bass enter? Do not edit anything.",
+        "tools_triggered": "daw_project_snapshot, daw_notes_get",
+        "expected_behavior": "The answer identifies the first piano note from the project and the 4.8-second interval. The project revision stays unchanged."
+      },
+      {
+        "description": "Deliver the isolated music and individual stems.",
+        "prompt": "Export just the music as a stereo WAV and give me the two individual parts. Leave the working mix intact.",
+        "tools_triggered": "daw_project_snapshot, daw_export_score",
+        "expected_behavior": "A fresh folder contains a checked 48 kHz music WAV and two stems. The video track is excluded and project settings stay unchanged."
+      },
+      {
+        "description": "Render the picture with the new score.",
+        "prompt": "Give me a scored MP4 preview of this cut, preserving the original video file.",
+        "tools_triggered": "daw_project_snapshot, daw_export_score",
+        "expected_behavior": "The preview lasts 19.2 seconds and carries the new music. The previous WAV and the original silent video are preserved."
+      }
+    ],
+    "negative": [
+      {
+        "description": "The user requests silence and no project changes. Do not create a score or launch an editor.",
+        "prompt": "I want the video to stay silent. Just suggest a title and leave the project alone."
+      },
+      {
+        "description": "The referenced file is absent. Ask for the intended video instead of substituting the demo or creating a blank project.",
+        "prompt": "Score my local cut missing-cut-926134.mp4. I haven't uploaded it or specified its folder."
+      },
+      {
+        "description": "An intact single video is required for the preview. Clarify the limitation and offer a music WAV for the existing edit.",
+        "prompt": "Can the plugin render a multi-shot timeline with transitions as a finished MP4? Explain the limits without changing any files."
+      }
+    ]
+  },
+  "commerce": false,
+  "demo_recording_url": "https://raw.githubusercontent.com/open-string/Minimal-DAW/main/docs/media/codex-walkthrough.mp4"
+}

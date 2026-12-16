@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimal-DAW</title>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header id="transport" role="toolbar" aria-label="Transport"></header>
+  <div id="welcome" hidden></div>
+  <main id="workspace" hidden>
+    <aside id="library" aria-label="Sound library"></aside>
+    <div id="split-library" class="splitter splitter-x" role="separator" aria-orientation="vertical"></div>
+    <section id="arrange">
+      <section id="timeline" aria-label="Timeline"></section>
+      <div id="split-deck" class="splitter splitter-y" role="separator" aria-orientation="horizontal"></div>
+      <section id="deck" aria-label="Editor"></section>
+    </section>
+  </main>
+  <footer id="status" role="status"></footer>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

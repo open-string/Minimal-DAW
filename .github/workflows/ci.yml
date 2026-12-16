@@ -1,0 +1,52 @@
+name: Studio checks
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  studio:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install FFmpeg on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install FFmpeg on macOS
+        if: runner.os == 'macOS'
+        run: brew list ffmpeg >/dev/null 2>&1 || brew install ffmpeg
+      - name: Check Rust and dependency notices
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup override set stable
+          cargo fmt --manifest-path core/Cargo.toml --check
+          cargo clippy --locked --manifest-path core/Cargo.toml --all-targets -- -D warnings
+          node scripts/collect-licenses.mjs --check
+      - name: Test engine and local server
+        run: |
+          cargo test --locked --manifest-path core/Cargo.toml
+          cargo build --locked --release --manifest-path core/Cargo.toml
+          npm test
+      - name: Test Chromium with simulated devices
+        if: runner.os == 'Linux'
+        run: |
+          python3 -m pip install playwright==1.60.0
+          python3 -m playwright install --with-deps chromium
+          npm run test:ui
+          npm run test:agent:ui
+      - name: Build and test native host
+        if: runner.os == 'macOS'
+        run: ./scripts/test-host.sh

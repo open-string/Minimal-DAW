@@ -1,0 +1,48 @@
+{
+  "name": "minimal-daw",
+  "version": "0.8.0",
+  "description": "Minimal-DAW lets Codex compose an editable MIDI score for your video and deliver a verified music-only WAV in the same task.",
+  "author": {
+    "name": "Lykno"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "daw",
+    "music",
+    "video",
+    "film scoring",
+    "soundtrack",
+    "midi",
+    "audio",
+    "vst3",
+    "wav",
+    "mixing"
+  ],
+  "mcpServers": "./codex-mcp.json",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Minimal-DAW",
+    "shortDescription": "Score your videos with Codex",
+    "longDescription": "Ask Codex to score a video or include music in an edit. Codex uses the local cut, writes editable MIDI around dialogue and transitions, then exports and checks the music in the background. Ask for separate stems, an MP4 preview of a single untrimmed cut or a live studio session when you want to review the result.",
+    "developerName": "Lykno",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Score this video with soft piano. Leave the first 3 seconds quiet and bring in bass at the cut at 12 seconds.",
+      "给这条视频配乐，旁白时留白，转场时加一点鼓。交付纯音乐和带原声的 MP4 预览。",
+      "Move the piano entrance half a second earlier. Keep the bass in place and export the revised score and stems."
+    ],
+    "brandColor": "#FF6B3D",
+    "websiteURL": "https://github.com/open-string/Minimal-DAW",
+    "supportURL": "https://github.com/open-string/Minimal-DAW/blob/main/SUPPORT.md",
+    "privacyPolicyURL": "https://github.com/open-string/Minimal-DAW/blob/main/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/open-string/Minimal-DAW/blob/main/TERMS.md",
+    "composerIcon": "./assets/mark.svg",
+    "logo": "./assets/mark.svg"
+  },
+  "repository": "https://github.com/open-string/Minimal-DAW"
+}

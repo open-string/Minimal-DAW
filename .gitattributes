@@ -1,0 +1,2 @@
+# Keep local project folders out of source archives.
+/productions export-ignore

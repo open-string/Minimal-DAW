@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "soundframes-local",
+  "description": "Minimal-DAW for Claude Code (local checkout)",
+  "owner": { "name": "Lykno" },
+  "plugins": [
+    {
+      "name": "soundframes",
+      "description": "Score videos in Minimal-DAW. Arrange MIDI, preview with picture and export WAV mixes and stems using daw_* tools and /soundframes:* commands.",
+      "source": "./plugin",
+      "category": "productivity",
+      "keywords": ["daw", "music", "midi", "audio", "video", "soundtrack"]
+    }
+  ]
+}

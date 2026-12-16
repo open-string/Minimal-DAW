@@ -1,0 +1,29 @@
+{
+  "name": "minimal-daw",
+  "version": "0.8.0",
+  "description": "Minimal-DAW · Score videos with Codex using editable MIDI, verified music stems and MP4 previews.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "private": true,
+  "bin": {
+    "minimal-daw": "bin/minimal-daw.mjs",
+    "soundframes-web": "bin/soundframes-web.mjs",
+    "sfw": "bin/soundframes-web.mjs"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node bin/minimal-daw.mjs serve",
+    "test": "node scripts/generate-agent-docs.mjs --check && node --test tests/docs.mjs tests/score-preview.mjs tests/web-i18n.mjs tests/web-editor.mjs tests/piano-edit.mjs tests/agent-api.mjs tests/player.mjs tests/vst-control.mjs && node tests/web-smoke.mjs",
+    "test:ui": "python3 tests/web-layout.py && python3 tests/web-ui.py",
+    "test:agent": "node --test tests/agent-api.mjs",
+    "test:codex": "python3 tests/codex-plugin.py",
+    "test:agent:vst": "node tests/agent-vst.mjs",
+    "test:agent:vst-control": "node tests/agent-vst-control.mjs",
+    "test:agent:ui": "python3 tests/agent-ui.py",
+    "docs:agent": "node scripts/generate-agent-docs.mjs",
+    "docs:licenses": "node scripts/collect-licenses.mjs",
+    "docs:check": "node scripts/collect-licenses.mjs --check && node scripts/generate-agent-docs.mjs --check && node --test tests/docs.mjs"
+  }
+}

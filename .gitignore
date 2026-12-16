@@ -1,0 +1,24 @@
+.DS_Store
+.build/
+target/
+dist/
+.runtime/
+*.log
+.soundframes/
+.swiftpm/
+xcuserdata/
+
+.deps/
+node_modules/
+
+# Local projects, recordings, exports and temporary save transactions
+.sf-transaction-*.json
+.soundframes-*.part
+*.wav.soundframes.json
+*.stems/
+/productions/
+__pycache__/
+.venv/
+.env
+.env.*
+!.env.example

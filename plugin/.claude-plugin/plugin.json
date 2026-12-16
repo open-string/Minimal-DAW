@@ -1,0 +1,23 @@
+{
+  "name": "soundframes",
+  "version": "0.8.0",
+  "description": "Minimal-DAW for Claude Code. Compose editable MIDI music to picture, audition it with dialogue and export a WAV mix or separate stems.",
+  "author": {
+    "name": "Lykno",
+    "url": "https://github.com/lykno"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "daw",
+    "music",
+    "video",
+    "film scoring",
+    "soundtrack",
+    "midi",
+    "audio",
+    "vst3",
+    "wav",
+    "mixing"
+  ],
+  "mcpServers": "./.mcp.json"
+}
