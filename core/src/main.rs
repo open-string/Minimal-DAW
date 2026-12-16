@@ -322,7 +322,7 @@ fn execute(a: &Args) -> Result<Value> {
             } else {
                 let src = Path::new(required(a.word(2))?);
                 if cmd == "audio" {
-                    let info = audio::media_info(src)?;
+                    let info = audio::audio_clip_info(src)?;
                     r["source_duration"] = info["duration"].clone();
                     r["dur"] = json!(a.num("--dur", number(&info["duration"], 1.))?);
                 } else if cmd == "video" {

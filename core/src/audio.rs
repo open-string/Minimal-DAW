@@ -49,13 +49,42 @@ pub fn writer(path: &Path) -> Result<hound::WavWriter<std::io::BufWriter<fs::Fil
     hound::WavWriter::create(path, spec()).map_err(|e| e.to_string())
 }
 pub fn media_info(path: &Path) -> Result<Value> {
-    probe(path, false)
+    probe(path, false, false)
+}
+/// Only scan MP3 frames when importing a clip, never on every playback preparation.
+pub fn audio_clip_info(path: &Path) -> Result<Value> {
+    probe(path, false, true)
+}
+
+// Earlier FFmpeg versions include encoder delay and end padding in the MP3
+// stream duration. At a bar boundary even one extra frame grows the session.
+fn decoded_mp3_duration(path: &Path, rate: f64) -> Result<f64> {
+    if rate <= 0. {
+        return Err("Missing MP3 sample rate".into());
+    }
+    let frames = run(Command::new(tool("ffprobe"))
+        .args([
+            "-v",
+            "error",
+            "-select_streams",
+            "a:0",
+            "-show_entries",
+            "frame=nb_samples",
+            "-of",
+            "csv=p=0",
+        ])
+        .arg(path))?;
+    let samples: u64 = String::from_utf8_lossy(&frames.stdout)
+        .lines()
+        .filter_map(|line| line.split(',').next()?.parse::<u64>().ok())
+        .sum();
+    Ok(samples as f64 / rate)
 }
 /// Like `media_info` for a video file: the picture stream is required, sound is optional.
 pub fn video_info(path: &Path) -> Result<Value> {
-    probe(path, true)
+    probe(path, true, false)
 }
-fn probe(path: &Path, video: bool) -> Result<Value> {
+fn probe(path: &Path, video: bool, importing_audio: bool) -> Result<Value> {
     let o = run(Command::new(tool("ffprobe"))
         .args([
             "-v",
@@ -83,7 +112,13 @@ fn probe(path: &Path, video: bool) -> Result<Value> {
         let vd = picture.map(|s| number(&s["duration"], 0.)).unwrap_or(0.);
         if format_d > 0. { format_d } else { vd }
     } else {
-        number(&a.ok_or("No audio stream")?["duration"], format_d)
+        let stream = a.ok_or("No audio stream")?;
+        let estimated = number(&stream["duration"], format_d);
+        if importing_audio && stream["codec_name"] == "mp3" && estimated <= 3601. {
+            decoded_mp3_duration(path, number(&stream["sample_rate"], 0.))?
+        } else {
+            estimated
+        }
     };
     if d <= 0. || d > 3600. {
         return Err(if video {

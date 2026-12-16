@@ -529,7 +529,9 @@ test('score WAV and stems isolate music without touching the video mix, history 
     path: path.join(ROOT, 'docs/media/sunday-sketch-scored.mp4'),
   });
   await call('daw_clip_new', { lane: midiTrackId, at: 3, dur: 1, notes: [{ at: 0, dur: 0.5, key: 60 }] });
-  await call('daw_import', { path: path.join(ROOT, 'docs/media/sunday-sketch.mp3'), lane: audioTrackId });
+  const music = await call('daw_import', { path: path.join(ROOT, 'docs/media/sunday-sketch.mp3'), lane: audioTrackId });
+  assert.equal(music.dur, 19.2, 'MP3 encoder padding must not add another bar');
+  assert.equal(srv.session.project.bars, 8);
   await call('daw_track_set', { id: videoTrackId, solo: true });
   const { session } = srv;
   const snapshot = () => structuredClone([disk(), session.project, session.revision, session.undoStack, session.redoStack]);
